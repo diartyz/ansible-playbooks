@@ -1,5 +1,8 @@
 {
   "app.message.dequeue": ["alt+up", "shift+up"],
   "app.message.followUp": ["shift+down", "shift+enter"],
+  "app.session.rename": "f2",
+  "tui.editor.historyNext": "ctrl+n",
+  "tui.editor.historyPrevious": "ctrl+p",
   "tui.input.newLine": ["ctrl+j"]
 }

@@ -40,9 +40,9 @@
           && install /tmp/aliyunpan/$CACHE_STEM/aliyunpan ~/.local/bin/aliyunpan
       - check: litestream
         urls:
-          linux-x64: https://github.com/benbjohnson/litestream/releases/download/v0.5.16/litestream-0.5.16-linux-x86_64.tar.gz
-          macos-x64: https://github.com/benbjohnson/litestream/releases/download/v0.5.16/litestream-0.5.16-darwin-x86_64.tar.gz
-          macos-arm64: https://github.com/benbjohnson/litestream/releases/download/v0.5.16/litestream-0.5.16-darwin-arm64.tar.gz
+          linux-x64: https://github.com/benbjohnson/litestream/releases/download/v0.5.20/litestream-0.5.20-linux-x86_64.tar.gz
+          macos-x64: https://github.com/benbjohnson/litestream/releases/download/v0.5.20/litestream-0.5.20-darwin-x86_64.tar.gz
+          macos-arm64: https://github.com/benbjohnson/litestream/releases/download/v0.5.20/litestream-0.5.20-darwin-arm64.tar.gz
         install: >-
           tar -xzf $CACHE_FILE -C /tmp
           && install /tmp/litestream ~/.local/bin/litestream
