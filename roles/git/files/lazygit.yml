@@ -1,13 +1,17 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/jesseduffield/lazygit/master/schema/config.json
 notARepository: skip
+promptToReturnFromSubprocess: false
 os:
   copyToClipboardCmd: printf "\033]52;c;$(printf {{text}} | base64 -w 0)\a" > /dev/tty
+  edit: '[ -z "$NVIM" ] && (nvim -- {{filename}}) || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote-tab {{filename}} && nvim --server "$NVIM" --remote-send ":silent! tabonly<CR>")'
+  editAtLine: '[ -z "$NVIM" ] && (nvim +{{line}} -- {{filename}}) || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote-tab {{filename}} && nvim --server "$NVIM" --remote-send ":{{line}}<CR>:silent! tabonly<CR>")'
 git:
-  pagers:
-    - pager: delta --paging=never
+  diffRenderers:
+    - command: delta --paging=never
   commit:
     signOff: true
 gui:
+  colorScheme: light
   theme:
     activeBorderColor:
       - "#00af00"
@@ -16,8 +20,3 @@ gui:
       - "#808080"
     selectedLineBgColor:
       - reverse
-  # tmux assigns a random truecolor per author; on limited-color terminals those
-  # quantize to near-background and vanish. Pin every author to the tmux green so
-  # the name is always legible (trades per-author hues for guaranteed visibility).
-  authorColors:
-    "*": "#00af00"

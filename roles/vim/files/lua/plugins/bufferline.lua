@@ -53,13 +53,13 @@ return {
     vim.keymap.set({ 'n', 'x' }, '[b', function()
       local count = vim.v.count > 0 and vim.v.count or 1
       for _ = 1, count do
-        vim.cmd 'BufferLineCyclePrev'
+        require('bufferline').cycle(-1)
       end
     end, { desc = 'go to previous buffer' })
     vim.keymap.set({ 'n', 'x' }, ']b', function()
       local count = vim.v.count > 0 and vim.v.count or 1
       for _ = 1, count do
-        vim.cmd 'BufferLineCycleNext'
+        require('bufferline').cycle(1)
       end
     end, { desc = 'go to next buffer' })
   end,

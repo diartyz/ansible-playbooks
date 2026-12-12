@@ -6,7 +6,7 @@ return {
     vim.api.nvim_create_user_command(
       'Bdforce',
       function() require('close_buffers').wipe { type = 'this' } end,
-      { nargs = 0, desc = 'close buffers except current' }
+      { nargs = 0, desc = 'wipe current buffer' }
     )
     vim.api.nvim_create_user_command(
       'Bdall',

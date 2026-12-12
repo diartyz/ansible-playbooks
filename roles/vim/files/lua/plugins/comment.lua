@@ -2,10 +2,10 @@ return {
   'numToStr/Comment.nvim',
   cmd = 'UnwrapComment',
   keys = {
-    'gbc',
-    'gcc',
-    { 'gb', mode = 'x' },
-    { 'gc', mode = 'x' },
+    { 'gbc', desc = 'comment block' },
+    { 'gcc', desc = 'comment line' },
+    { 'gb', mode = 'x', desc = 'comment block' },
+    { 'gc', mode = 'x', desc = 'comment' },
   },
   config = function()
     require('Comment').setup()

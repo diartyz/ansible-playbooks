@@ -22,12 +22,8 @@ end
 
 local function is_module_available(name)
   if package.loaded[name] then return true end
-  for _, searcher in ipairs(package.loaders or package.searchers) do
-    local loader = searcher(name)
-    if type(loader) == 'function' then
-      package.preload[name] = loader
-      return true
-    end
+  for _, searcher in ipairs(package.searchers or package.loaders) do
+    if type(searcher(name)) == 'function' then return true end
   end
   return false
 end

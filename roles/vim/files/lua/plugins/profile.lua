@@ -25,6 +25,6 @@ return {
         prof.start '*'
       end
     end
-    vim.keymap.set('', '<f12>', toggle_profile)
+    vim.keymap.set('', '<f12>', toggle_profile, { desc = 'toggle profile' })
   end,
 }

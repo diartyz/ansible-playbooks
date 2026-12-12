@@ -1,10 +1,10 @@
 return {
   'wellle/targets.vim',
   keys = {
-    { 'aa', mode = { 'o', 'x' } },
-    { 'ab', mode = { 'o', 'x' } },
-    { 'ia', mode = { 'o', 'x' } },
-    { 'ib', mode = { 'o', 'x' } },
+    { 'aa', mode = { 'o', 'x' }, desc = 'around argument' },
+    { 'ab', mode = { 'o', 'x' }, desc = 'around brackets' },
+    { 'ia', mode = { 'o', 'x' }, desc = 'inner argument' },
+    { 'ib', mode = { 'o', 'x' }, desc = 'inner brackets' },
   },
   config = function()
     vim.g.targets_seekRanges = 'cc cr cb cB lc ac Ac lr lb ar ab lB Ar aB Ab AB'

@@ -7,7 +7,7 @@ return {
     vim.g.everforest_disable_italic_comment = 1
     vim.g.everforest_transparent_background = 0
     vim.g.everforest_ui_contrast = 1
-    vim.api.nvim_command 'colorscheme everforest'
+    vim.cmd.colorscheme 'everforest'
     vim.api.nvim_set_hl(0, 'LeapBackdrop', { link = 'Comment' })
     vim.api.nvim_set_hl(0, 'MatchupVirtualText', { link = 'Comment' })
     vim.api.nvim_set_hl(0, 'VM_Mono', { link = 'DiffAdd' })

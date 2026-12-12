@@ -1,13 +1,13 @@
 return {
   'karb94/neoscroll.nvim',
   keys = {
-    '<c-u>',
-    '<c-d>',
-    '<c-b>',
-    '<c-f>',
-    'zt',
-    'zz',
-    'zb',
+    { '<c-u>', desc = 'scroll up' },
+    { '<c-d>', desc = 'scroll down' },
+    { '<c-b>', desc = 'scroll page up' },
+    { '<c-f>', desc = 'scroll page down' },
+    { 'zt', desc = 'scroll cursor top' },
+    { 'zz', desc = 'scroll cursor center' },
+    { 'zb', desc = 'scroll cursor bottom' },
   },
   config = function()
     local neoscroll = require 'neoscroll'

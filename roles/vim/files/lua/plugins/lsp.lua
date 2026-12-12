@@ -95,11 +95,14 @@ return {
       local r2, c2 = (table.unpack or unpack)(p2)
       return r1 == r2 and c1 == c2
     end
+    local show_float = function(_, bufnr)
+      vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false }
+    end
     local jump_diagnostic = function(count)
       local pos = vim.api.nvim_win_get_cursor(0)
-      vim.diagnostic.jump { count = count, float = true, severity = vim.diagnostic.severity.ERROR }
+      vim.diagnostic.jump { count = count, on_jump = show_float, severity = vim.diagnostic.severity.ERROR }
       local pos2 = vim.api.nvim_win_get_cursor(0)
-      if pos_equal(pos, pos2) then vim.diagnostic.jump { count = count, float = true } end
+      if pos_equal(pos, pos2) then vim.diagnostic.jump { count = count, on_jump = show_float } end
     end
     local next_diagnostic, prev_diagnostic = require('core.utils').make_repeatable_pair(
       function() jump_diagnostic(1) end,
@@ -146,7 +149,7 @@ return {
         vim.lsp.buf.workspace_symbol()
       end
     end, { desc = 'lsp workspace symbols' })
-    vim.keymap.set('n', 'gs', function()
+    vim.keymap.set('n', 'gO', function()
       if is_module_available 'fzf-lua' then
         require('fzf-lua').lsp_document_symbols()
       else
@@ -168,7 +171,9 @@ return {
     )
 
     -- autocmd
+    local filetype_group = vim.api.nvim_create_augroup('lsp_filetype', { clear = true })
     vim.api.nvim_create_autocmd('FileType', {
+      group = filetype_group,
       pattern = 'cpp',
       callback = function()
         vim.keymap.set('n', 'go', '<cmd>LspClangdSwitchSourceHeader<cr>', { desc = 'switch source header' })
@@ -176,6 +181,7 @@ return {
     })
     local typescript = require 'plugins/typescript'
     vim.api.nvim_create_autocmd('FileType', {
+      group = filetype_group,
       pattern = 'typescript,typescriptreact',
       callback = function()
         vim.keymap.set('n', 'go', function()
