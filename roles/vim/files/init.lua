@@ -119,9 +119,10 @@ local load_plugins = require 'core.lazy'
 load_local_config 'nvim.lua'
 load_plugins {
   -- coding
-  require 'plugins/comment',
+  -- require 'plugins/comment',
+  require 'plugins/flash',
   require 'plugins/indent-object',
-  require 'plugins/leap',
+  -- require 'plugins/leap',
   require 'plugins/multicursor',
   require 'plugins/neogen',
   -- require 'plugins/sort-json',
@@ -131,9 +132,12 @@ load_plugins {
   require 'plugins/targets',
   require 'plugins/text-case',
   require 'plugins/textobj-entire',
-  -- require 'plugins/treesitter-textobjects',
+  require 'plugins/treesitter',
+  require 'plugins/ts-comments',
+  require 'plugins/treesitter-textobjects',
   require 'plugins/unimpaired',
-  require 'plugins/various-textobjs',
+  -- require 'plugins/various-textobjs',
+  -- require 'plugins/visual-multi',
   require 'plugins/wordmotion',
   -- { 'diartyz/vim-utils', event = 'InsertEnter' },
   { 'gcmt/wildfire.vim', keys = '<enter>' },
@@ -155,12 +159,15 @@ load_plugins {
 
   -- intelligence
   require 'plugins/blink',
+  -- require 'plugins/cmp',
   -- require 'plugins/codecompanion',
   require 'plugins/conform',
   require 'plugins/copilot',
   require 'plugins/lexima',
   require 'plugins/lsp',
+  -- require 'plugins/tabnine',
   { 'j-hui/fidget.nvim', event = 'LspAttach', opts = { notification = { window = { winblend = 0 } } } },
+  -- { 'ray-x/lsp_signature.nvim', event = 'LspAttach', config = true },
 
   -- ui
   require 'plugins/bufferline',
