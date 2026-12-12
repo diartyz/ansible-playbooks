@@ -13,9 +13,9 @@ return {
         ['n <leader>gh'] = 'buffer_history_preview',
         ['n [c'] = prev_hunk_repeat,
         ['n ]c'] = next_hunk_repeat,
-        ['n ga'] = 'buffer_conflict_accept_both',
         ['n gj'] = 'buffer_conflict_accept_incoming',
         ['n gk'] = 'buffer_conflict_accept_current',
+        ['n gl'] = 'buffer_conflict_accept_both',
       },
       settings = {
         live_blame = {

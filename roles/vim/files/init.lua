@@ -17,6 +17,10 @@ if vim.fn.has 'wsl' == 1 then vim.g.clipboard = 'win32yank' end
 --     },
 --   }
 -- end
+vim.api.nvim_create_autocmd('BufReadPre', {
+  group = vim.api.nvim_create_augroup('refuse_large_file', { clear = true }),
+  command = "if getfsize(expand('<afile>')) > 10*1024*1024 | exe \"lua vim.notify('Refused: ' .. vim.fn.expand('<afile>') .. ' is too large', vim.log.levels.WARN)\" | throw 'Refused: too large' | endif",
+})
 
 -- search & tab
 vim.opt.breakindent = true
@@ -106,7 +110,7 @@ vim.opt.number = true
 vim.opt.termguicolors = true
 vim.api.nvim_create_autocmd('TextYankPost', {
   group = vim.api.nvim_create_augroup('highlight_yank', { clear = true }),
-  callback = function() vim.highlight.on_yank { higroup = 'Visual', timeout = 300 } end,
+  callback = function() vim.hl.hl_op { higroup = 'Visual', timeout = 300 } end,
 })
 vim.api.nvim_create_autocmd({ 'WinEnter', 'WinLeave' }, {
   group = vim.api.nvim_create_augroup('cursorline', { clear = true }),
@@ -120,10 +124,12 @@ load_local_config 'nvim.lua'
 load_plugins {
   -- coding
   require 'plugins/comment',
+  require 'plugins/flash',
   require 'plugins/indent-object',
-  require 'plugins/leap',
+  -- require 'plugins/leap',
   require 'plugins/multicursor',
   require 'plugins/neogen',
+  require 'plugins/rip-substitute',
   -- require 'plugins/sort-json',
   require 'plugins/substitute',
   require 'plugins/surround',
@@ -131,12 +137,14 @@ load_plugins {
   require 'plugins/targets',
   require 'plugins/text-case',
   require 'plugins/textobj-entire',
-  -- require 'plugins/treesitter-textobjects',
+  require 'plugins/treesitter',
+  require 'plugins/treesitter-textobjects',
+  require 'plugins/treesj',
   require 'plugins/unimpaired',
-  require 'plugins/various-textobjs',
+  -- require 'plugins/various-textobjs',
+  -- require 'plugins/visual-multi',
   require 'plugins/wordmotion',
   -- { 'diartyz/vim-utils', event = 'InsertEnter' },
-  { 'gcmt/wildfire.vim', keys = '<enter>' },
   { 'inkarkat/vim-AdvancedSorters', dependencies = 'inkarkat/vim-ingo-library', cmd = 'SortRangesByHeader' },
   { 'inkarkat/vim-visualrepeat', keys = { { '.', mode = 'x' } } },
   { 'junegunn/vim-easy-align', keys = { { 'ga', '<plug>(EasyAlign)', mode = { 'n', 'x' }, desc = 'easyalign' } } },
@@ -155,12 +163,15 @@ load_plugins {
 
   -- intelligence
   require 'plugins/blink',
+  -- require 'plugins/cmp',
   -- require 'plugins/codecompanion',
   require 'plugins/conform',
   require 'plugins/copilot',
   require 'plugins/lexima',
   require 'plugins/lsp',
+  -- require 'plugins/tabnine',
   { 'j-hui/fidget.nvim', event = 'LspAttach', opts = { notification = { window = { winblend = 0 } } } },
+  -- { 'ray-x/lsp_signature.nvim', event = 'LspAttach', config = true },
 
   -- ui
   require 'plugins/bufferline',
@@ -191,6 +202,6 @@ load_plugins {
   require 'plugins/vgit',
   { 'dstein64/vim-startuptime', cmd = 'StartupTime' },
   { 'folke/which-key.nvim', cmd = 'WhichKey', opts = { delay = 300 } },
-  { 'lambdalisue/suda.vim', cmd = { 'SudaRead', 'SudaWrite' } },
+  { 'tpope/vim-eunuch', cmd = { 'Chmod', 'Delete', 'Move', 'Rename', 'SudoEdit', 'SudoWrite', 'Wall' } },
   { 'wsdjeg/vim-fetch' },
 }

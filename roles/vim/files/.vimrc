@@ -1,6 +1,5 @@
 call plug#begin('~/.vim/plugged')
 
-Plug 'Shougo/defx.nvim' | Plug 'kristijanhusak/defx-git' | Plug 'kristijanhusak/defx-icons' | Plug 'roxma/vim-hug-neovim-rpc' | Plug 'roxma/nvim-yarp'
 Plug 'Yggdroot/LeaderF', { 'do': ':LeaderfInstallCExtension' }
 Plug 'airblade/vim-gitgutter'
 Plug 'ap/vim-buftabline'
@@ -8,14 +7,15 @@ Plug 'arthurxavierx/vim-caser'
 Plug 'chaoren/vim-wordmotion'
 Plug 'cohama/lexima.vim'
 Plug 'diartyz/vim-utils'
+Plug 'dstein64/vim-startuptime', { 'on': 'StartupTime' }
 Plug 'dyng/ctrlsf.vim'
 Plug 'easymotion/vim-easymotion', { 'on': '<Plug>(easymotion-overwin-f2)' }
 Plug 'inkarkat/vim-AdvancedSorters' | Plug 'inkarkat/vim-ingo-library'
 Plug 'inkarkat/vim-ReplaceWithRegister'
 Plug 'junegunn/vim-easy-align'
 Plug 'kana/vim-textobj-entire' | Plug 'kana/vim-textobj-user'
+Plug 'lambdalisue/vim-fern' | Plug 'lambdalisue/vim-fern-git-status' | Plug 'lambdalisue/vim-fern-renderer-nerdfont' | Plug 'lambdalisue/vim-glyph-palette' | Plug 'lambdalisue/vim-nerdfont'
 Plug 'machakann/vim-highlightedyank'
-Plug 'lambdalisue/suda.vim'
 " Plug 'mattn/emmet-vim'
 Plug 'mbbill/undotree'
 Plug 'mg979/vim-visual-multi'
@@ -26,11 +26,10 @@ Plug 'ntpeters/vim-better-whitespace'
 Plug 'ojroques/vim-oscyank', { 'branch': 'main' }
 Plug 'osyo-manga/vim-over'
 Plug 'sainnhe/everforest'
-Plug 'sgur/vim-editorconfig'
-Plug 'sheerun/vim-polyglot'
 Plug 'svermeulen/vim-subversive' | Plug 'tpope/vim-abolish'
 Plug 'tommcdo/vim-exchange'
 Plug 'tpope/vim-commentary'
+Plug 'tpope/vim-eunuch'
 Plug 'tpope/vim-fugitive'
 Plug 'tpope/vim-obsession' | Plug 'dhruvasagar/vim-prosession'
 Plug 'tpope/vim-repeat'
@@ -40,7 +39,6 @@ Plug 'tpope/vim-unimpaired'
 Plug 'vim-scripts/BufOnly.vim'
 Plug 'wellle/targets.vim'
 Plug 'wsdjeg/vim-fetch'
-Plug 'dstein64/vim-startuptime', { 'on': 'StartupTime' }
 
 call plug#end()
 
@@ -53,10 +51,14 @@ set hidden
 set mouse=a
 set noswapfile
 set ttimeoutlen=0
-set undodir=/tmp
+set undodir=/tmp//
 set undofile
-" set updatetime=300
+set updatetime=300
 " set wildignore=*/dist/*,*/node_modules/*
+augroup RefuseLargeFile
+  autocmd!
+  autocmd BufReadPre * if getfsize(expand('<afile>')) > 10*1024*1024 | throw 'Refused: ' . expand('<afile>') . ' is too large' | endif
+augroup END
 if exists('$WSL_DISTRO_NAME') && executable('clip.exe')
   augroup WSLYank
     autocmd!
@@ -65,33 +67,49 @@ if exists('$WSL_DISTRO_NAME') && executable('clip.exe')
 endif
 
 " mapping
-command! -nargs=0 E :edit $MYVIMRC
-command! -nargs=0 R :update|source $MYVIMRC
-command! -nargs=0 Q :qa!
-command! -nargs=0 W :noautocmd wall
 command! -nargs=0 Code exe "silent !code '" . getcwd() . "' --goto '" . expand("%") . ":" . line(".") . ":" . col(".") . "'" | redraw!
+command! -nargs=0 E :edit $MYVIMRC
+command! -nargs=0 Q :qa!
+command! -nargs=0 R :update|source $MYVIMRC
+command! -nargs=0 W :noautocmd wall
 let mapleader = ' '
 inoremap <c-a> <c-o>I
 inoremap <c-e> <c-o>A
+function! s:yank_ref(visual) abort
+  if a:visual
+    let l:lines = [line("'<"), line("'>")]
+    let l:text = expand('%') . ':' . min(l:lines) . '-' . max(l:lines)
+  else
+    let l:text = expand('%') . ':' . line('.')
+  endif
+  if has('clipboard_working')
+    call setreg('+', l:text)
+  endif
+  call OSCYank(l:text)
+  call system('tmux send-keys -t "{last}" -l ' . shellescape(l:text))
+  call system('tmux select-pane -t "{last}"')
+endfunction
 nnoremap <bs> :nohlsearch<cr>:match none<cr>
 nnoremap <c-h> :nohlsearch<cr>:match none<cr>
+nnoremap <leader><leader>d :bd!<cr>
 nnoremap <leader><leader>q :q!<cr>
 nnoremap <leader><leader>s :noautocmd update<cr>
-nnoremap <leader><leader>d :bd!<cr>
 nnoremap <leader>d :bd<cr>
 nnoremap <leader>m :match IncSearch /\<<c-r><c-w>\>/<cr>
 nnoremap <leader>q :q<cr>
 nnoremap <leader>s :update<cr>
 nnoremap <leader>x :BufOnly<cr>
+nnoremap <leader>y :call <sid>yank_ref(0)<cr>
+xnoremap <leader>y :<c-u>call <sid>yank_ref(1)<cr>
 nnoremap cp :let @+=expand("%:p")<cr>:OSCYankRegister +<cr>
-nnoremap cy :let @+=expand("%").":".line(".")<cr>:OSCYankRegister +<cr>
+nnoremap cy :let @+=expand("%")<cr>:OSCYankRegister +<cr>
 nnoremap $ g_
-nnoremap g_ $
-nnoremap 0 ^
-nnoremap ^ 0
 xnoremap $ g_
+nnoremap g_ $
 xnoremap g_ $
+nnoremap 0 ^
 xnoremap 0 ^
+nnoremap ^ 0
 xnoremap ^ 0
 if has("gui_running")
   cnoremap <a-v> <c-r>+
@@ -104,7 +122,10 @@ set ignorecase
 set incsearch
 
 " syntax
-au BufRead,BufNewFile *.ets setfiletype typescript
+augroup ets_filetype
+  autocmd!
+  autocmd BufRead,BufNewFile *.ets setfiletype typescript
+augroup END
 
 " tab
 set breakindent
@@ -119,9 +140,8 @@ set colorcolumn=80,120
 set cursorline
 set number
 set termguicolors
-if version>=901
-  set jumpoptions=stack
-endif
+filetype plugin indent on
+syntax enable
 if has("gui_running")
   set columns=999
   set guifont=FiraCode\ Nerd\ Font\ Mono:h11
@@ -134,11 +154,14 @@ if has("gui_running")
   set guioptions-=r
   set lines=999
 endif
+if version>=901
+  set jumpoptions=stack
+endif
 
 " buftabline
-let g:buftabline_show = 1
-let g:buftabline_numbers = 2
 let g:buftabline_indicators = 1
+let g:buftabline_numbers = 2
+let g:buftabline_show = 1
 nmap <leader>1 <Plug>BufTabLine.Go(1)
 nmap <leader>2 <Plug>BufTabLine.Go(2)
 nmap <leader>3 <Plug>BufTabLine.Go(3)
@@ -162,68 +185,18 @@ let g:ctrlsf_extra_backend_args = {
       \ 'rg': '--hidden -g "!.git/" --color=never',
       \ }
 let g:ctrlsf_populate_qflist = 1
-nmap <leader>f <Plug>CtrlSFPrompt
 nnoremap <c-s> :CtrlSFToggle<cr>
+xnoremap <c-s> :<c-u>CtrlSFToggle<cr>
+nmap <leader>f <Plug>CtrlSFPrompt
 xmap <leader>f <Plug>CtrlSFVwordPath
-
-" defx
-autocmd FileType defx call s:defx_my_settings()
-call defx#custom#option('_', {
-      \ 'columns': 'git:indent:icons:mark:filename:type',
-      \ 'preview_width': 80,
-      \ 'resume': 1,
-      \ 'show_ignored_files': 1,
-      \ 'split': 'vertical',
-      \ 'vertical_preview': 1,
-      \ 'winwidth': '39',
-      \ })
-function! s:defx_my_settings() abort
-  nnoremap <buffer><expr> q
-        \ defx#async_action('quit')
-  nnoremap <buffer><expr> <c-e>
-        \ defx#async_action('quit')
-  nnoremap <buffer><expr> R
-        \ defx#async_action('redraw')
-  nnoremap <buffer><expr> h
-        \ defx#async_action('close_tree')
-  nnoremap <buffer><expr> l
-        \ defx#is_directory() ?
-        \ defx#async_action('open_tree') :
-        \ defx#async_action('preview')
-  nnoremap <buffer><expr> o
-        \ defx#do_action('drop')
-  nnoremap <buffer><expr> <cr>
-        \ defx#async_action('multi', ['drop', 'quit'])
-  nnoremap <buffer><expr> a
-        \ defx#async_action('new_multiple_files')
-  nnoremap <buffer><expr> cc
-        \ defx#async_action('rename')
-  nnoremap <buffer><expr> dd
-        \ defx#async_action('move')
-  nnoremap <buffer><expr> yy
-        \ defx#async_action('copy')
-  nnoremap <buffer><expr> cp
-        \ defx#do_action('yank_path')
-  nnoremap <buffer><expr> p
-        \ defx#async_action('paste')
-  nnoremap <buffer><expr> D
-        \ defx#async_action('remove_trash', ['force'])
-  nnoremap <buffer><expr> v
-        \ defx#async_action('toggle_select') . 'j'
-  nnoremap <buffer><expr> C
-        \ defx#async_action('clear_select_all')
-  nnoremap <buffer><expr> V
-        \ defx#async_action('toggle_select') . 'k'
-endfunction
-nnoremap <c-e> :Defx -search_recursive=`expand('%:p')`<cr>
 
 " easyalign
 nmap ga <Plug>(EasyAlign)
 xmap ga <Plug>(EasyAlign)
 
 " easymotion
-nmap s <Plug>(easymotion-overwin-f2)
 let g:EasyMotion_smartcase = 1
+nmap s <Plug>(easymotion-overwin-f2)
 
 " " emmet
 " imap <expr><c-y> pumvisible() ? "\<c-y>\<Plug>(emmet-expand-abbr)" : "\<Plug>(emmet-expand-abbr)"
@@ -241,6 +214,38 @@ let g:everforest_ui_contrast = 1
 if !has("gui_running")
   let g:everforest_transparent_background = 0
 endif
+
+" fern
+augroup fern_settings
+  autocmd!
+  autocmd FileType fern call glyph_palette#apply()
+  autocmd FileType fern call s:fern_my_settings()
+augroup END
+function! s:fern_my_settings() abort
+  setlocal nonumber
+  nmap <buffer> q :q<cr>
+  nmap <buffer> <c-e> :q<cr>
+  nmap <buffer> R <Plug>(fern-action-redraw)
+  nmap <buffer> h <Plug>(fern-action-collapse)
+  nmap <buffer> l <Plug>(fern-action-open-or-expand)
+  nmap <buffer> o <Plug>(fern-action-open:drop)
+  nmap <buffer> <cr> <Plug>(fern-action-open:drop):1wincmd c<cr>
+  nmap <buffer> a <Plug>(fern-action-new-path)
+  nmap <buffer> cc <Plug>(fern-action-rename)
+  nmap <buffer> dd <Plug>(fern-action-move)
+  nmap <buffer> yy <Plug>(fern-action-clipboard-copy)
+  nmap <buffer> cp <Plug>(fern-action-yank:path)
+  nmap <buffer> p <Plug>(fern-action-clipboard-paste)
+  nmap <buffer> D <Plug>(fern-action-trash)
+  nmap <buffer> v <Plug>(fern-action-mark:toggle)j
+  nmap <buffer> V <Plug>(fern-action-mark:toggle)k
+  nmap <buffer> C <Plug>(fern-action-mark:clear)
+endfunction
+let g:fern#default_hidden = 1
+let g:fern#renderer = 'nerdfont'
+let g:fern_disable_startup_warnings = 1
+nnoremap <c-e> :Fern . -drawer -keep -width=39 -reveal=%<cr>
+xnoremap <c-e> :<c-u>Fern . -drawer -keep -width=39 -reveal=%<cr>
 
 " fugitive
 nnoremap <leader>gb :G blame<cr>
@@ -261,10 +266,11 @@ let g:Lf_ShortcutB = "<leader>a"
 let g:Lf_ShortcutF = "<c-p>"
 let g:Lf_ShowHidden = 1
 let g:Lf_WindowPosition = 'popup'
+xnoremap <c-p> :<c-u>Leaderf file<cr>
 
 " lexima
-let g:lexima_map_escape = ''
 let g:lexima_accept_pum_with_enter = 0
+let g:lexima_map_escape = ''
 
 " multi cursor
 let g:VM_maps = {}
@@ -289,10 +295,13 @@ nmap gs <plug>(SubversiveSubvertWordRange)
 xmap gs <plug>(SubversiveSubvertRange)
 
 " targets
-autocmd User targets#mappings#user call targets#mappings#extend({
-      \ 'a': {'argument': [{'o': '[{(<[]', 'c': '[]>)}]', 's': ','}]},
-      \ 'b': {'pair': [{'o':'(', 'c':')'}]},
-      \ })
+augroup targets_user_mappings
+  autocmd!
+  autocmd User targets#mappings#user call targets#mappings#extend({
+        \ 'a': {'argument': [{'o': '[{(<[]', 'c': '[]>)}]', 's': ','}]},
+        \ 'b': {'pair': [{'o':'(', 'c':')'}]},
+        \ })
+augroup END
 let g:targets_seekRanges = 'cc cr cb cB lc ac Ac lr lb ar ab lB Ar aB Ab AB'
 
 " undotree

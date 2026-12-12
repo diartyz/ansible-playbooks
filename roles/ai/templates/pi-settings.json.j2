@@ -2,12 +2,16 @@
   "branchSummary": {
     "skipPrompt": true
   },
+  "compaction": {
+    "reserveTokens": 200000
+  },
   "defaultModel": "glm-5.3",
   "defaultProvider": "ali",
   "defaultThinkingLevel": "max",
   "followUpMode": "all",
   "lastChangelogVersion": "{{ (lookup('file', lookup('env', 'HOME') ~ '/.pi/agent/settings.json', errors='ignore') | default('{}', true) | from_json).lastChangelogVersion | default('0.0.0') }}",
   "packages": [],
+  "radiusIntroShown": true,
   "retry": {
     "enabled": true,
     "maxRetries": 9

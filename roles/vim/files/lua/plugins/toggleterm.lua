@@ -5,12 +5,20 @@ return {
     [[<c-\>]],
     {
       '+',
-      function() require('toggleterm.terminal').Terminal:new({ cmd = 'pi', count = 8, newline_chr = '' }):toggle() end,
+      function()
+        require('core.utils').feed_keys '<esc>'
+        require('toggleterm.terminal').Terminal:new({ cmd = 'pi', count = 8, newline_chr = '' }):toggle()
+      end,
+      mode = { 'n', 'x' },
       desc = 'pi',
     },
     {
       '-',
-      function() require('toggleterm.terminal').Terminal:new({ cmd = 'lazygit', count = 9 }):toggle() end,
+      function()
+        require('core.utils').feed_keys '<esc>'
+        require('toggleterm.terminal').Terminal:new({ cmd = 'lazygit', count = 9 }):toggle()
+      end,
+      mode = { 'n', 'x' },
       desc = 'lazygit',
     },
   },

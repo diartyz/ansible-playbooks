@@ -3,7 +3,7 @@ return {
   dependencies = 'nvim-tree/nvim-web-devicons',
   cmd = 'FzfLua',
   keys = {
-    { '<c-p>', function() require('fzf-lua').files() end, desc = 'search files' },
+    { '<c-p>', function() require('fzf-lua').files() end, mode = { 'n', 'x' }, desc = 'search files' },
     { '<leader>:', function() require('fzf-lua').command_history() end, desc = 'search command history' },
     { '<leader>a', function() require('fzf-lua').buffers() end, desc = 'search buffers' },
   },

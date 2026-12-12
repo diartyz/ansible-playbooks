@@ -63,15 +63,15 @@ return {
       pattern = 'grug-far',
       callback = function()
         vim.keymap.set('i', '<c-c>', function()
-          vim.api.nvim_command 'stopinsert'
+          vim.cmd.stopinsert()
           require('grug-far').get_instance('far'):close()
         end, { buffer = true, desc = 'far close' })
         vim.keymap.set({ 'i', 'n' }, '<c-j>', function()
-          vim.api.nvim_command 'stopinsert'
+          vim.cmd.stopinsert()
           require('grug-far').get_instance('far'):goto_next_match()
         end, { buffer = true, desc = 'far go to next match' })
         vim.keymap.set({ 'i', 'n' }, '<c-k>', function()
-          vim.api.nvim_command 'stopinsert'
+          vim.cmd.stopinsert()
           require('grug-far').get_instance('far'):goto_prev_match()
         end, { buffer = true, desc = 'far go to prev match' })
         vim.keymap.set('n', '<enter>', function()

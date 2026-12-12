@@ -10,7 +10,7 @@ return {
     },
   },
   keys = {
-    { '<c-e>', '<cmd>NvimTreeFocus<cr>', desc = 'focus file explorer' },
+    { '<c-e>', '<cmd>NvimTreeFocus<cr>', mode = { 'n', 'x' }, desc = 'focus file explorer' },
   },
   opts = {
     actions = {
@@ -28,7 +28,7 @@ return {
       enable = false,
     },
     filesystem_watchers = {
-      enable = false,
+      enable = true,
     },
     filters = {
       git_ignored = false,
@@ -40,7 +40,6 @@ return {
         git_placement = 'signcolumn',
       },
     },
-    respect_buf_cwd = true,
     sync_root_with_cwd = true,
     ui = {
       confirm = {
