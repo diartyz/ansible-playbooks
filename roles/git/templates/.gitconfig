@@ -31,7 +31,7 @@
 	navigate = true
 	paging = always
 	plus-empty-line-marker-style = syntax seagreen
-	side-by-side = true
+	side-by-side = 120
 	syntax-theme = Solarized (light)
 	true-color = always
 	zero-style = syntax

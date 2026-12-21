@@ -16,10 +16,11 @@
       - python3-pynvim
     binaries:
       - check: rg
-        urls:
-          linux-x64: https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz
-          macos-x64: https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-apple-darwin.tar.gz
-          macos-arm64: https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-apple-darwin.tar.gz
+        repo: BurntSushi/ripgrep
+        assets:
+          linux-x64: 'ripgrep-{version}-x86_64-unknown-linux-musl.tar.gz'
+          macos-x64: 'ripgrep-{version}-x86_64-apple-darwin.tar.gz'
+          macos-arm64: 'ripgrep-{version}-aarch64-apple-darwin.tar.gz'
         install: >-
           tar -xzf $CACHE_FILE -C /tmp
           && install /tmp/$CACHE_STEM/rg ~/.local/bin/rg

@@ -31,18 +31,20 @@
           chmod +x $CACHE_FILE
           && install $CACHE_FILE ~/.local/bin/jq
       - check: aliyunpan
-        urls:
-          linux-x64: https://github.com/tickstep/aliyunpan/releases/download/v0.4.0/aliyunpan-v0.4.0-linux-amd64.zip
-          macos-x64: https://github.com/tickstep/aliyunpan/releases/download/v0.4.0/aliyunpan-v0.4.0-darwin-macos-amd64.zip
-          macos-arm64: https://github.com/tickstep/aliyunpan/releases/download/v0.4.0/aliyunpan-v0.4.0-darwin-macos-arm64.zip
+        repo: tickstep/aliyunpan
+        assets:
+          linux-x64: 'aliyunpan-{tag}-linux-amd64.zip'
+          macos-x64: 'aliyunpan-{tag}-darwin-macos-amd64.zip'
+          macos-arm64: 'aliyunpan-{tag}-darwin-macos-arm64.zip'
         install: >-
           unzip -o $CACHE_FILE -d /tmp/aliyunpan
           && install /tmp/aliyunpan/$CACHE_STEM/aliyunpan ~/.local/bin/aliyunpan
       - check: litestream
-        urls:
-          linux-x64: https://github.com/benbjohnson/litestream/releases/download/v0.5.21/litestream-0.5.21-linux-x86_64.tar.gz
-          macos-x64: https://github.com/benbjohnson/litestream/releases/download/v0.5.21/litestream-0.5.21-darwin-x86_64.tar.gz
-          macos-arm64: https://github.com/benbjohnson/litestream/releases/download/v0.5.21/litestream-0.5.21-darwin-arm64.tar.gz
+        repo: benbjohnson/litestream
+        assets:
+          linux-x64: 'litestream-{version}-linux-x86_64.tar.gz'
+          macos-x64: 'litestream-{version}-darwin-x86_64.tar.gz'
+          macos-arm64: 'litestream-{version}-darwin-arm64.tar.gz'
         install: >-
           tar -xzf $CACHE_FILE -C /tmp
           && install /tmp/litestream ~/.local/bin/litestream

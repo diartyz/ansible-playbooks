@@ -19,10 +19,11 @@
       - meld
     binaries:
       - check: gh
-        urls:
-          linux-x64: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz
-          macos-x64: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_amd64.zip
-          macos-arm64: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_arm64.zip
+        repo: cli/cli
+        assets:
+          linux-x64: 'gh_{version}_linux_amd64.tar.gz'
+          macos-x64: 'gh_{version}_macOS_amd64.zip'
+          macos-arm64: 'gh_{version}_macOS_arm64.zip'
         install: >-
           if [ "{{ bin_os }}" = macos ]; then
             unzip -o $CACHE_FILE -d /tmp/gh
@@ -31,17 +32,19 @@
             tar -xzf $CACHE_FILE --strip-components=1 -C ~/.local;
           fi
       - check: lazygit
-        urls:
-          linux-x64: https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_x86_64.tar.gz
-          macos-x64: https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_darwin_x86_64.tar.gz
-          macos-arm64: https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_darwin_arm64.tar.gz
+        repo: jesseduffield/lazygit
+        assets:
+          linux-x64: 'lazygit_{version}_linux_x86_64.tar.gz'
+          macos-x64: 'lazygit_{version}_darwin_x86_64.tar.gz'
+          macos-arm64: 'lazygit_{version}_darwin_arm64.tar.gz'
         install: >-
           tar -xzf $CACHE_FILE -C /tmp
           && install /tmp/lazygit ~/.local/bin/lazygit
       - check: delta
-        urls:
-          linux-x64: https://github.com/dandavison/delta/releases/download/0.25.0/delta-0.25.0-x86_64-unknown-linux-musl.tar.gz
-          macos-arm64: https://github.com/dandavison/delta/releases/download/0.25.0/delta-0.25.0-aarch64-apple-darwin.tar.gz
+        repo: dandavison/delta
+        assets:
+          linux-x64: 'delta-{version}-x86_64-unknown-linux-musl.tar.gz'
+          macos-arm64: 'delta-{version}-aarch64-apple-darwin.tar.gz'
         install: >-
           tar -xzf $CACHE_FILE -C /tmp
           && install /tmp/$CACHE_STEM/delta ~/.local/bin/delta
@@ -133,9 +136,9 @@
     - src: .gitconfig-zenvy
       dest: ~/.gitconfig-zenvy
 
-- name: copy git credentials
-  copy:
-    src: .git-credentials
+- name: template git credentials
+  template:
+    src: .git-credentials.j2
     dest: ~/.git-credentials
     mode: '0600'
 

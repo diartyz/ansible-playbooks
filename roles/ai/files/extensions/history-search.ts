@@ -1,4 +1,4 @@
-import { type ExtensionAPI, type ExtensionCommandContext, type ExtensionContext, getAgentDir, type KeybindingsManager, type Theme } from "@earendil-works/pi-coding-agent";
+import { type ExtensionAPI, type ExtensionContext, getAgentDir, type KeybindingsManager, type Theme } from "@earendil-works/pi-coding-agent";
 import { type Component, CURSOR_MARKER, type Focusable, matchesKey, renderFakeCursor, sliceByColumn, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import { appendFileSync, promises as fs } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
@@ -14,8 +14,6 @@ const MAX_DISPLAY = 100;
 const MAX_ENTRY_LENGTH = 8192;
 const TRUNC_SUFFIX = " …[truncated]";
 const TRUNC_CAP = MAX_ENTRY_LENGTH - Buffer.byteLength(TRUNC_SUFFIX, "utf8");
-
-// ── text helpers ──
 
 function capText(s: string): string {
 	if (Buffer.byteLength(s, "utf8") <= MAX_ENTRY_LENGTH) return s;
@@ -36,8 +34,6 @@ function truncateLeftToWidth(s: string, width: number): string {
 	return "…" + sliceByColumn(s, w - (width - 1), width - 1);
 }
 
-// ── misc helpers ──
-
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 function isAlive(pid: number): boolean {
@@ -48,10 +44,6 @@ function isAlive(pid: number): boolean {
 		return (e as NodeJS.ErrnoException)?.code !== "ESRCH";
 	}
 }
-
-// ── file locking ──
-
-class LockNotAcquiredError extends Error {}
 
 async function withLock<T>(file: string, fn: () => Promise<T>): Promise<T> {
 	const lock = `${file}.lock`;
@@ -80,7 +72,7 @@ async function withLock<T>(file: string, fn: () => Promise<T>): Promise<T> {
 		await fs.unlink(lock).catch(() => {});
 		await sleep(10 + Math.floor(Math.random() * 20));
 	}
-	if (!acquired) throw new LockNotAcquiredError(`could not acquire lock: ${lock}`);
+	if (!acquired) throw new Error(`could not acquire lock: ${lock}`);
 	try {
 		return await fn();
 	} finally {
@@ -130,8 +122,6 @@ async function* readLinesReverse(path: string): AsyncGenerator<string> {
 	}
 }
 
-// ── entry helpers ──
-
 function serializeEntries(entries: HistEntry[]): string {
 	return entries.map((e) => JSON.stringify({ text: e.text, ts: e.ts }) + "\n").join("");
 }
@@ -156,8 +146,6 @@ function buildSearchRegex(query: string, flags: string): RegExp | null {
 	return new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), flags);
 }
 
-// ── persistence ──
-
 class HistoryFile {
 	constructor(private readonly path: string) {}
 
@@ -178,10 +166,6 @@ class HistoryFile {
 
 	async append(batch: HistEntry[]): Promise<void> {
 		await withLock(this.path, () => fs.appendFile(this.path, serializeEntries(batch), { mode: 0o600 }));
-	}
-
-	async clear(): Promise<void> {
-		await withLock(this.path, () => fs.writeFile(this.path, "", { mode: 0o600 }));
 	}
 
 	// Re-read under lock, merge with in-memory entries, and atomically rewrite
@@ -213,9 +197,8 @@ class HistoryFile {
 	}
 }
 
-// ── coalesced writer ──
 // Batches pending entries into single appends with retry/backoff. `frozen`
-// pauses draining for clear/shutdown; `flushSync` is the process-exit path
+// pauses draining for shutdown; `flushSync` is the process-exit path
 // that bypasses the async lock entirely.
 
 class FlushQueue {
@@ -236,19 +219,6 @@ class FlushQueue {
 		this.schedule();
 	}
 
-	clearPending(): void {
-		this.pending = [];
-	}
-
-	freeze(): void {
-		this.frozen = true;
-	}
-
-	unfreeze(): void {
-		this.frozen = false;
-		if (this.pending.length > 0) this.schedule();
-	}
-
 	idle(): Promise<void> {
 		return this.flushPromise ?? Promise.resolve();
 	}
@@ -257,7 +227,7 @@ class FlushQueue {
 		const inFlight = this.inFlight;
 		this.inFlight = null;
 		const batch = this.pending.splice(0, this.pending.length);
-		const all = inFlight ? [...inFlight, ...batch] : batch;
+		const all = [...inFlight ?? [], ...batch];
 		if (all.length === 0) return;
 		try {
 			this.writeSync(all);
@@ -290,14 +260,15 @@ class FlushQueue {
 
 	private schedule(): void {
 		if (this.frozen || this.flushPromise) return;
-		this.flushPromise = this.drain(0)
+		this.flushPromise = this.drain()
 			.catch(() => {})
 			.finally(() => {
 				this.flushPromise = null;
 			});
 	}
 
-	private async drain(failures: number): Promise<void> {
+	private async drain(): Promise<void> {
+		let failures = 0;
 		while (this.pending.length > 0) {
 			const batch = this.pending.splice(0, this.pending.length);
 			this.inFlight = batch;
@@ -315,10 +286,8 @@ class FlushQueue {
 	}
 }
 
-// ── in-memory store ──
-
 class HistoryStore {
-	entries: HistEntry[] = [];
+	private entries: HistEntry[] = [];
 	loadDone: Promise<void> | null = null;
 	private readonly file: HistoryFile;
 	private readonly queue: FlushQueue;
@@ -376,18 +345,6 @@ class HistoryStore {
 		return out;
 	}
 
-	async clear(): Promise<void> {
-		this.queue.freeze();
-		try {
-			await this.queue.idle();
-			await this.file.clear();
-			this.queue.clearPending();
-			this.setEntries([]);
-		} finally {
-			this.queue.unfreeze();
-		}
-	}
-
 	async shutdown(): Promise<boolean> {
 		return this.queue.shutdown();
 	}
@@ -395,13 +352,6 @@ class HistoryStore {
 	flushSync(): void {
 		this.queue.flushSync();
 	}
-}
-
-// ── TUI ──
-
-interface PickerDone {
-	accept: boolean;
-	text?: string;
 }
 
 function highlightQuery(text: string, re: RegExp | null, theme: Theme): string {
@@ -427,7 +377,7 @@ class QueryField {
 	}
 
 	insert(data: string): void {
-		if (data.length === 0 || data.charCodeAt(0) === 0x1b || data.charCodeAt(0) < 32) return;
+		if (data.length === 0 || data.charCodeAt(0) < 32) return;
 		const esc = data.indexOf("\x1b");
 		const segment = esc === -1 ? data : data.slice(0, esc);
 		const cleaned = segment.replace(/[\x00-\x1f\x7f]/g, "");
@@ -505,7 +455,6 @@ class HistoryPicker implements Component, Focusable {
 	private query = new QueryField();
 	private items: string[] = [];
 	private selected = 0;
-	private listHeight = 0;
 	private pasteActive = false;
 	private cache: { lines: string[]; width: number; rows: number } | undefined;
 
@@ -514,7 +463,7 @@ class HistoryPicker implements Component, Focusable {
 		private readonly theme: Theme,
 		private readonly store: HistoryStore,
 		private readonly keybindings: KeybindingsManager,
-		private readonly done: (result: PickerDone) => void,
+		private readonly done: (result: string | null) => void,
 	) {
 		this.recompute();
 	}
@@ -526,7 +475,6 @@ class HistoryPicker implements Component, Focusable {
 	private recompute(): void {
 		this.items = this.store.search(this.query.value);
 		if (this.selected >= this.items.length) this.selected = Math.max(0, this.items.length - 1);
-		this.listHeight = this.computeListHeight(this.items.length);
 		this.rerender();
 	}
 
@@ -572,11 +520,11 @@ class HistoryPicker implements Component, Focusable {
 
 		const kb = this.keybindings;
 		if (kb.matches(data, "tui.select.cancel") || matchesKey(data, "ctrl+c")) {
-			this.done({ accept: false });
+			this.done(null);
 			return;
 		}
 		if (kb.matches(data, "tui.select.confirm") || matchesKey(data, "tab")) {
-			this.done({ accept: true, text: this.items[this.selected] });
+			this.done(this.items[this.selected] ?? null);
 			return;
 		}
 		if (kb.matches(data, "tui.select.up") || matchesKey(data, "ctrl+p") || matchesKey(data, "ctrl+s")) {
@@ -588,11 +536,11 @@ class HistoryPicker implements Component, Focusable {
 			return;
 		}
 		if (kb.matches(data, "tui.select.pageUp") || matchesKey(data, "pageUp")) {
-			this.moveBy(-Math.max(1, this.listHeight), false);
+			this.moveBy(-Math.max(1, this.computeListHeight(this.items.length)), false);
 			return;
 		}
 		if (kb.matches(data, "tui.select.pageDown") || matchesKey(data, "pageDown")) {
-			this.moveBy(Math.max(1, this.listHeight), false);
+			this.moveBy(Math.max(1, this.computeListHeight(this.items.length)), false);
 			return;
 		}
 		if (matchesKey(data, "backspace") || matchesKey(data, "ctrl+h")) {
@@ -650,11 +598,9 @@ class HistoryPicker implements Component, Focusable {
 		lines.push(th.fg("border", "─".repeat(lead)) + th.fg("dim", title) + th.fg("border", "─".repeat(trail)));
 
 		if (this.items.length === 0) {
-			this.listHeight = 0;
 			lines.push(pad(` ${th.fg("dim", this.query.value.trim() ? "No matches" : "No history yet")}`, w));
 		} else {
 			const listHeight = this.computeListHeight(this.items.length);
-			this.listHeight = listHeight;
 			let start = this.selected - Math.floor(listHeight / 2);
 			if (start < 0) start = 0;
 			if (start + listHeight > this.items.length) start = Math.max(0, this.items.length - listHeight);
@@ -684,8 +630,6 @@ class HistoryPicker implements Component, Focusable {
 	invalidate(): void {
 		this.cache = undefined;
 	}
-
-	dispose(): void {}
 }
 
 export default function (pi: ExtensionAPI): void {
@@ -695,15 +639,15 @@ export default function (pi: ExtensionAPI): void {
 		if (ctx.mode !== "tui") return;
 		if (store.loadDone) await store.loadDone.catch(() => {});
 		let tuiHandle: { requestRender(): void } | undefined;
-		const result = await ctx.ui.custom<PickerDone>(
+		const result = await ctx.ui.custom<string | null>(
 			(tui, theme, keybindings, done) => {
 				tuiHandle = tui;
 				return new HistoryPicker(tui, theme, store, keybindings, done);
 			},
 			{ overlay: true, overlayOptions: { width: "100%", maxHeight: "90%", anchor: "bottom-center" } },
 		);
-		if (result?.accept && result.text !== undefined && result.text !== "") {
-			ctx.ui.setEditorText(result.text);
+		if (result) {
+			ctx.ui.setEditorText(result);
 			tuiHandle?.requestRender();
 		}
 	};
@@ -723,8 +667,9 @@ export default function (pi: ExtensionAPI): void {
 	const onExit = () => store.flushSync();
 	process.on("exit", onExit);
 	pi.on("session_shutdown", async (event) => {
-		await store.shutdown();
-		if (event.reason === "reload") process.off("exit", onExit);
+		const flushed = await store.shutdown();
+		if (event.reason === "quit" && !flushed) return;
+		process.off("exit", onExit);
 	});
 
 	pi.registerShortcut("ctrl+r", {
@@ -735,24 +680,5 @@ export default function (pi: ExtensionAPI): void {
 	pi.registerCommand("history", {
 		description: "Search prompt history (Ctrl+R)",
 		handler: (_args, ctx) => openPicker(ctx),
-	});
-
-	pi.registerCommand("history-stats", {
-		description: "Show prompt-history counts (diagnostic)",
-		handler: async (_args, ctx: ExtensionCommandContext) => {
-			ctx.ui.notify(`history: ${store.entries.length} prompts`, "info");
-		},
-	});
-
-	pi.registerCommand("history-clear", {
-		description: "Clear the saved prompt history",
-		handler: async (_args, ctx: ExtensionCommandContext) => {
-			try {
-				await store.clear();
-				ctx.ui.notify("Prompt history cleared", "info");
-			} catch {
-				ctx.ui.notify("Could not clear history (lock busy); try again", "error");
-			}
-		},
 	});
 }
