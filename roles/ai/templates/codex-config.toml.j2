@@ -18,6 +18,12 @@ base_url = "https://api.deepseek.com/v1"
 experimental_bearer_token = "{{ deepseek_api_key }}"
 wire_api = "responses"
 
+[model_providers.huawei]
+name = "huawei"
+base_url = "https://s709mrv4hp6to9emustqg.apigateway-cn-beijing.volceapi.com/v1"
+experimental_bearer_token = "{{ huawei_api_key }}"
+wire_api = "responses"
+
 [tui]
 theme = "solarized-light"
 status_line = ["model-with-reasoning", "context-used", "codex-version"]

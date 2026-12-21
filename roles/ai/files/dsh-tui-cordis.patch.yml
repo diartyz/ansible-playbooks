@@ -42,3 +42,58 @@
             - TIMEOUT
             - TRANSPORT
             - STREAM_CLOSED
+      deepseek:
+        apiKeyEnv: DEEPSEEK_API_KEY
+        retryPolicy:
+          mode: normal
+          maxRetries: 5
+          retryableCodes:
+            - EMPTY_RESPONSE
+            - RATE_LIMIT
+            - SERVER
+            - TIMEOUT
+            - TRANSPORT
+            - STREAM_CLOSED
+      huawei:
+        displayName: huawei
+        apiKeyEnv: HUAWEI_API_KEY
+        api: openai-completions
+        baseURL: https://s709mrv4hp6to9emustqg.apigateway-cn-beijing.volceapi.com/v1
+        models:
+          - id: zhipu/glm-5.4
+            name: Zhipu GLM 5.4
+            contextWindow: 1048576
+            maxTokens: 131072
+            reasoningEfforts:
+              off:
+              low: low
+              high: high
+              max: max
+          - id: deepseek-v4-pro
+            name: DeepSeek V4 Pro
+            contextWindow: 1048576
+            maxTokens: 393216
+            reasoningEfforts:
+              off:
+              low: low
+              high: high
+              max: max
+          - id: dashscope/deepseek-v4.1-flash
+            name: DeepSeek V4.1 Flash (DashScope 1214)
+            contextWindow: 1048576
+            maxTokens: 393216
+            reasoningEfforts:
+              off:
+              low: low
+              high: high
+              max: max
+        retryPolicy:
+          mode: normal
+          maxRetries: 5
+          retryableCodes:
+            - EMPTY_RESPONSE
+            - RATE_LIMIT
+            - SERVER
+            - TIMEOUT
+            - TRANSPORT
+            - STREAM_CLOSED

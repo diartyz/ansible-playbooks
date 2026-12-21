@@ -192,7 +192,7 @@ load_plugins {
   require 'plugins/close-buffers',
   require 'plugins/fugitive',
   require 'plugins/markdown-preview',
-  require 'plugins/neoscroll',
+  -- require 'plugins/neoscroll',
   -- require 'plugins/osc52',
   -- require 'plugins/profile',
   require 'plugins/sniprun',

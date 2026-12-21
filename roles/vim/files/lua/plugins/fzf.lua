@@ -3,7 +3,7 @@ return {
   dependencies = 'nvim-tree/nvim-web-devicons',
   cmd = 'FzfLua',
   keys = {
-    { '<c-p>', function() require('fzf-lua').files() end, mode = { 'n', 'x' }, desc = 'search files' },
+    { '<c-p>', function() require('fzf-lua').files { search_paths = vim.g.fzf_dirs } end, mode = { 'n', 'x' }, desc = 'search files' },
     { '<leader>:', function() require('fzf-lua').command_history() end, desc = 'search command history' },
     { '<leader>a', function() require('fzf-lua').buffers() end, desc = 'search buffers' },
   },
@@ -18,7 +18,6 @@ return {
         fd_opts = [[--type f --color=never --hidden --exclude .cache --exclude .git --exclude out]],
         find_opts = [[-type f -not -path '*/\.cache/*' -not -path '*/\.git/*' -not -path '*/out/*' -printf '%P\n']],
         rg_opts = [[--files --color=never --hidden -g "!.cache" -g "!.git" -g "!out"]],
-        search_paths = vim.g.fzf_dirs,
       },
       fzf_opts = {
         ['--history'] = vim.fn.stdpath 'data' .. '/fzf-lua-history',

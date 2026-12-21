@@ -7,7 +7,7 @@ os:
   editAtLine: '[ -z "$NVIM" ] && (nvim +{{line}} -- {{filename}}) || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote-tab {{filename}} && nvim --server "$NVIM" --remote-send ":{{line}}<CR>:silent! tabonly<CR>")'
 git:
   diffRenderers:
-    - command: delta --paging=never
+    - command: delta --paging=never --width={{width}}
   commit:
     signOff: true
 gui:
@@ -18,5 +18,3 @@ gui:
       - bold
     inactiveBorderColor:
       - "#808080"
-    selectedLineBgColor:
-      - reverse

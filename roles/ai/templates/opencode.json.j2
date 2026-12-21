@@ -22,6 +22,60 @@
           }
         }
       }
+    },
+    "zai": {
+      "npm": "@ai-sdk/anthropic",
+      "name": "Zhipu",
+      "options": {
+        "baseURL": "https://open.bigmodel.cn/api/anthropic/v1",
+        "apiKey": "{{ zhipuai_api_key }}"
+      },
+      "models": {
+        "glm-5.4": {
+          "name": "zai-glm-5.4",
+          "limit": { "context": 1048576, "output": 131072 }
+        }
+      }
+    },
+    "ds": {
+      "npm": "@ai-sdk/anthropic",
+      "name": "DeepSeek",
+      "options": {
+        "baseURL": "https://api.deepseek.com/anthropic/v1",
+        "apiKey": "{{ deepseek_api_key }}"
+      },
+      "models": {
+        "deepseek-v4-pro": {
+          "name": "ds-deepseek-v4-pro",
+          "limit": { "context": 1048576, "output": 393216 }
+        },
+        "deepseek-flash": {
+          "name": "ds-deepseek-flash",
+          "limit": { "context": 1048576, "output": 393216 }
+        }
+      }
+    },
+    "huawei": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "huawei",
+      "options": {
+        "baseURL": "https://s709mrv4hp6to9emustqg.apigateway-cn-beijing.volceapi.com/v1",
+        "apiKey": "{{ huawei_api_key }}"
+      },
+      "models": {
+        "zhipu/glm-5.4": {
+          "name": "huawei-zhipu/glm-5.4",
+          "limit": { "context": 1048576, "output": 131072 }
+        },
+        "deepseek-v4-pro": {
+          "name": "huawei-deepseek-v4-pro",
+          "limit": { "context": 1048576, "output": 393216 }
+        },
+        "dashscope/deepseek-v4.1-flash": {
+          "name": "huawei-dashscope/deepseek-v4.1-flash",
+          "limit": { "context": 1048576, "output": 393216 }
+        }
+      }
     }
   },
   "mcp": {

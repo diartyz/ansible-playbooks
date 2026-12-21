@@ -15,12 +15,65 @@
   set_fact:
     bin_platform: '{{ bin_os }}-{{ bin_arch }}'
 
+- name: resolve github auth token
+  set_fact:
+    github_token: '{{ github_token | default(gh_token | default("")) }}'
+  no_log: true
+  when: binaries is defined
+
+- name: query latest release tags
+  uri:
+    url: https://api.github.com/repos/{{ item }}/releases/latest
+    headers:
+      Accept: application/vnd.github+json
+      Authorization: '{{ ("Bearer " ~ github_token) if github_token else omit }}'
+  check_mode: false
+  no_log: true
+  register: release_tag_query
+  loop: '{{ binaries | default([]) | selectattr("repo", "defined") | map(attribute="repo") | unique | list }}'
+  when: binaries is defined
+  failed_when: false
+  changed_when: false
+
+- name: build release tag map
+  set_fact:
+    release_tags: >-
+      {%- set ns = namespace(out={}) -%}
+      {%- for r in release_tag_query.results | default([]) -%}
+      {%- if r.skipped is not defined and r.status == 200 and r.json.tag_name is defined -%}
+      {%- set _ = ns.out.update({r.item: r.json.tag_name}) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ ns.out }}
+  when: binaries is defined
+
+- name: verify repo entries resolved
+  vars:
+    unresolved: >-
+      {{ binaries | default([]) | selectattr('repo', 'defined')
+      | rejectattr('repo', 'in', release_tags | default({}))
+      | map(attribute='repo') | unique | list }}
+  assert:
+    that: unresolved | length == 0
+    fail_msg: 'release tag unresolved (GitHub API failed?) for: {{ unresolved | join(", ") }}'
+  when:
+    - binaries is defined
+    - "'prepare' in ansible_run_tags"
+
 - name: resolve binary entries
   set_fact:
     binary_entries: >-
       {%- set ns = namespace(out=[]) -%}
+      {%- set latest = release_tags | default({}) -%}
       {%- for b in (binaries | default([])) -%}
+      {%- if b.repo is defined and b.repo in latest -%}
+      {%- set tag = latest[b.repo] -%}
+      {%- set version = tag | regex_replace('^v', '') -%}
+      {%- set tpl = b.assets[bin_platform] if (b.assets is defined and bin_platform in b.assets) else '' -%}
+      {%- set u = ('https://github.com/' ~ b.repo ~ '/releases/download/' ~ tag ~ '/' ~ tpl | replace('{tag}', tag) | replace('{version}', version)) if tpl else '' -%}
+      {%- else -%}
       {%- set u = (b.urls[bin_platform] if (b.urls is defined and bin_platform in b.urls) else b.url) | default('') -%}
+      {%- endif -%}
       {%- if u -%}
       {%- set _ = ns.out.append(b | combine({'_url': u, '_cache_file': u | basename})) -%}
       {%- endif -%}
@@ -115,5 +168,5 @@
   when:
     - binaries is defined
     - item.0._url is defined
-    - item.1.rc != 0
+    - item.1.rc != 0 or item.3.changed | default(false)
     - item.2.stat.exists or item.3.changed | default(false)

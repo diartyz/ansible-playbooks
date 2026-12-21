@@ -8,6 +8,7 @@ return {
   },
   config = function()
     require('snacks').setup {
+      scroll = { enabled = true },
       words = { enabled = true },
       input = {
         win = {

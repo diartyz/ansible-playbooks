@@ -1,0 +1,4 @@
+model = "zhipu/glm-5.4"
+model_provider = "huawei"
+model_reasoning_effort = "max"
+model_catalog_json = "~/.codex/huawei-models.json"

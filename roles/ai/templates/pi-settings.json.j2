@@ -5,8 +5,8 @@
   "compaction": {
     "reserveTokens": 200000
   },
-  "defaultModel": "glm-5.3",
-  "defaultProvider": "ali",
+  "defaultModel": "zhipu/glm-5.4",
+  "defaultProvider": "huawei",
   "defaultThinkingLevel": "max",
   "followUpMode": "all",
   "lastChangelogVersion": "{{ (lookup('file', lookup('env', 'HOME') ~ '/.pi/agent/settings.json', errors='ignore') | default('{}', true) | from_json).lastChangelogVersion | default('0.0.0') }}",

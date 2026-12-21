@@ -20,7 +20,9 @@
             "output": 6
           },
           "id": "glm-5.3",
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "maxTokens": 131072,
           "name": "ali-glm-5.3",
           "reasoning": true,
@@ -38,15 +40,15 @@
       "modelOverrides": {
         "deepseek-flash": {
           "cost": {
-            "cacheRead": 0.10,
-            "cacheWrite": 3,
-            "input": 3,
-            "output": 9
+            "input": 2,
+            "output": 8,
+            "cacheRead": 0.04,
+            "cacheWrite": 2
           }
         },
         "deepseek-v4-pro": {
           "cost": {
-            "cacheRead": 0.30,
+            "cacheRead": 0.3,
             "cacheWrite": 9,
             "input": 9,
             "output": 27
@@ -65,6 +67,96 @@
           }
         }
       }
+    },
+    "huawei": {
+      "name": "huawei",
+      "baseUrl": "https://s709mrv4hp6to9emustqg.apigateway-cn-beijing.volceapi.com/v1",
+      "api": "openai-completions",
+      "models": [
+        {
+          "id": "dashscope/deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash (DashScope 1214)",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 393216,
+          "cost": {
+            "input": 2,
+            "output": 8,
+            "cacheRead": 0.04,
+            "cacheWrite": 2
+          },
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
+          },
+          "compat": {
+            "thinkingFormat": "deepseek",
+            "supportsReasoningEffort": true
+          }
+        },
+        {
+          "id": "deepseek-v4-pro",
+          "name": "DeepSeek V4 Pro",
+          "input": [
+            "text"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 393216,
+          "cost": {
+            "input": 9,
+            "output": 27,
+            "cacheRead": 0.3,
+            "cacheWrite": 9
+          },
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
+          },
+          "compat": {
+            "thinkingFormat": "deepseek",
+            "supportsReasoningEffort": true
+          }
+        },
+        {
+          "id": "zhipu/glm-5.4",
+          "name": "Zhipu GLM 5.4",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 131072,
+          "cost": {
+            "input": 9,
+            "output": 27,
+            "cacheRead": 0.3,
+            "cacheWrite": 9
+          },
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
+          }
+        }
+      ]
     }
   }
 }

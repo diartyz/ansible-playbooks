@@ -11,15 +11,10 @@
  * (ctx.sessionManager.getEntries()). Cost uses pi's per-message
  * usage.cost.total, computed from the ¥ pricing in models.json — so ¥ is
  * honest, unlike the built-in footer's hardcoded `$`.
- *
- * Thinking level is initialized from settings `defaultThinkingLevel`
- * (~/.pi/agent/settings.json) and updated via the `thinking_level_select`
- * event (ctx does not expose it directly).
  */
 
 import type { AssistantMessage } from "@earendil-works/pi-ai";
 import { VERSION, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { readFileSync } from "node:fs";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
 const fmt = (n: number): string => {
@@ -30,23 +25,7 @@ const fmt = (n: number): string => {
 	return `${Math.round(n / 1_000_000)}M`;
 };
 
-function readDefaultThinkingLevel(): string {
-	try {
-		const home = process.env.HOME || process.env.USERPROFILE || "";
-		const s = JSON.parse(readFileSync(`${home}/.pi/agent/settings.json`, "utf8"));
-		return s?.defaultThinkingLevel || "off";
-	} catch {
-		return "off";
-	}
-}
-
 export default function (pi: ExtensionAPI) {
-	let thinkingLevel = readDefaultThinkingLevel();
-
-	pi.on("thinking_level_select", async (e) => {
-		thinkingLevel = e.level;
-	});
-
 	pi.on("session_start", async (_event, ctx) => {
 		ctx.ui.setFooter((tui, theme, footerData) => {
 			const unsub = footerData.onBranchChange(() => tui.requestRender());
@@ -57,7 +36,6 @@ export default function (pi: ExtensionAPI) {
 				dispose: unsub,
 				invalidate() {},
 				render(width: number): string[] {
-					// cumulative token + cost totals
 					let input = 0,
 						output = 0,
 						cacheRead = 0,
@@ -74,8 +52,7 @@ export default function (pi: ExtensionAPI) {
 						}
 					}
 
-					const parts: string[] = [];
-					parts.push(dim(ctx.model?.name || ctx.model?.id || "no-model"));
+					const parts = [dim(ctx.model?.name || ctx.model?.id || "no-model")];
 
 					const cu = ctx.getContextUsage();
 					if (cu && cu.contextWindow) {
@@ -98,12 +75,10 @@ export default function (pi: ExtensionAPI) {
 
 					if (cost > 0) parts.push(dim(`¥${cost.toFixed(2)}`));
 
+					const level = pi.getThinkingLevel();
 					if (ctx.model?.reasoning) {
-						if (thinkingLevel && thinkingLevel !== "off") {
-							parts.push(dim(`${thinkingLevel} thinking`));
-						} else {
-							parts.push(dim("fast"));
-						}
+						if (level !== "off") parts.push(dim(`${level} thinking`));
+						else parts.push(dim("fast"));
 					}
 
 					const version = dim(`v${VERSION}`);
@@ -117,8 +92,8 @@ export default function (pi: ExtensionAPI) {
 						line = truncateToWidth(left + dim(" | ") + version, width, ellipsis);
 					}
 					const lines = [line];
-					const statuses = footerData.getExtensionStatuses?.();
-					if (statuses?.size) {
+					const statuses = footerData.getExtensionStatuses();
+					if (statuses.size) {
 						lines.push(dim([...statuses.entries()].map(([k, v]) => `${k}: ${v}`).join("  ")));
 					}
 					return lines;
