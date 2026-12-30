@@ -1,0 +1,100 @@
+[
+  {
+    "use_key_equivalents": true,
+    "bindings": {
+      "alt-,": "zed::OpenSettings",
+      "alt-'": "zed::OpenKeymap",
+      "ctrl-,": "zed::OpenSettingsFile",
+      "ctrl-'": "zed::OpenKeymapFile",
+      "ctrl-\\": "terminal_panel::Toggle",
+      "ctrl-;": "command_palette::Toggle",
+      "ctrl-shift-o": "projects::OpenRecent",
+      "ctrl-g": "workspace::FocusCenterPane"
+    }
+  },
+  {
+    "context": "Editor && vim_mode == insert",
+    "bindings": {
+      "ctrl-]": "editor::ShowCompletions",
+      "ctrl-a": "editor::MoveToBeginningOfLine",
+      "ctrl-down": "editor::AcceptNextLineEditPrediction",
+      "ctrl-e": "editor::MoveToEndOfLine",
+      "ctrl-l": "editor::AcceptEditPrediction",
+      "ctrl-right": "editor::AcceptNextWordEditPrediction",
+      "ctrl-s": "workspace::SaveWithoutFormat"
+    }
+  },
+  {
+    "context": "Editor && vim_mode == normal",
+    "bindings": {
+      "s": "vim::PushSneak",
+      "shift-s": "vim::HelixJumpToWord",
+      "c p": "workspace::CopyPath",
+      "c y": "workspace::CopyRelativePath",
+      "ctrl-down": "editor::AddSelectionBelow",
+      "ctrl-e": "project_panel::ToggleFocus",
+      "ctrl-n": "vim::SelectNext",
+      "ctrl-s": "workspace::SaveWithoutFormat",
+      "ctrl-up": "editor::AddSelectionAbove",
+      "g o": "editor::OrganizeImports",
+      "g q": "editor::Format",
+      "g r": "vim::PushReplaceWithRegister",
+      "g r r": ["workspace::SendKeystrokes", "shift-v g shift-r"],
+      "[ f": "vim::PreviousMethodStart",
+      "[ g": "editor::GoToPreviousDiagnostic",
+      "] f": "vim::NextMethodStart",
+      "] g": "editor::GoToDiagnostic",
+      "space A": "editor::SelectAllMatches",
+      "space b": "vim::PreviousSubwordStart",
+      "space e": "vim::NextSubwordEnd",
+      "space g e": "vim::PreviousSubwordEnd",
+      "space w": "vim::NextSubwordStart",
+      "space a": "tab_switcher::Toggle",
+      "space d": "pane::CloseActiveItem",
+      "space f": "pane::DeploySearch",
+      "space g h": "git::FileHistory",
+      "space h b": "editor::BlameHover",
+      "space h D": "git::DiffHead",
+      "space h d": "git::OpenFileDiff",
+      "space h r": "git::Restore",
+      "space h s": "git::ToggleStaged",
+      "space h u": "git::ToggleStaged",
+      "space q": "workspace::CloseWindow",
+      "space r": "editor::Rename",
+      "space x": "pane::CloseOtherItems"
+    }
+  },
+  {
+    "context": "Editor && multiple_selections && vim_mode == visual",
+    "bindings": {
+      "n": "vim::SelectNext",
+      "N": ["editor::SelectPrevious", { "replace_newest": false }],
+      "q": ["editor::SelectNext", { "replace_newest": true }],
+      "Q": "editor::UndoSelection"
+    }
+  },
+  {
+    "context": "vim_operator == gR",
+    "bindings": {
+      "r": "vim::CurrentLine"
+    }
+  },
+  {
+    "context": "Editor && vim_mode == visual",
+    "bindings": {
+      "s": "vim::PushSneak",
+      "shift-s": "vim::PushAddSurrounds",
+      "ctrl-down": "editor::AddSelectionBelow",
+      "ctrl-e": "project_panel::ToggleFocus",
+      "ctrl-n": "vim::SelectNext",
+      "ctrl-s": "workspace::SaveWithoutFormat",
+      "ctrl-up": "editor::AddSelectionAbove",
+      "g q": "editor::Format",
+      "g r": ["vim::Paste", { "preserve_clipboard": true }],
+      "space f": "pane::DeploySearch",
+      "space h r": "git::Restore",
+      "space h s": "git::ToggleStaged",
+      "space h u": "git::ToggleStaged"
+    }
+  }
+]

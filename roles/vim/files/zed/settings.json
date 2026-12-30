@@ -1,0 +1,33 @@
+{
+  "autosave": {
+    "after_delay": {
+      "milliseconds": 1000
+    }
+  },
+  "buffer_font_size": 13,
+  "git_panel": {
+    "dock": "left"
+  },
+  "outline_panel": {
+    "dock": "left"
+  },
+  "project_panel": {
+    "dock": "left"
+  },
+  "session": {
+    "trust_all_worktrees": true
+  },
+  "show_whitespaces": "boundary",
+  "tab_size": 2,
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  },
+  "theme": {
+    "mode": "light",
+    "light": "Solarized Light",
+    "dark": "Gruvbox Dark Hard"
+  },
+  "vim_mode": true,
+  "wrap_guides": [80, 120]
+}

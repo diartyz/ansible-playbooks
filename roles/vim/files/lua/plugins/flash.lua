@@ -5,7 +5,7 @@ return {
     { 's', mode = { 'n', 'o', 'x' }, function() require('flash').jump() end, desc = 'flash' },
   },
   opts = {
-    labels = 'asfghjklqwertuiopzxbnm',
+    labels = 'asfghjklqwertuiopzbnm',
     config = function() vim.cmd.nohlsearch() end,
     highlight = { matches = false },
     label = {
